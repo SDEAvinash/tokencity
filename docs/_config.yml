@@ -5,3 +5,5 @@ markdown: kramdown
 future: true
 exclude:
   - README.md
+baseurl: "/tokencity"
+url: "https://sdeavinash.github.io"

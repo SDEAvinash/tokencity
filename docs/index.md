@@ -13,7 +13,7 @@ Read the blog post: [Benchmarking my new Mac mini M5 Pro (24 GB) with Ollama]({%
 ### Quick start
 
 ```sh
-brew install SDEAvinash/tap/tokencity   # coming soon
+brew install SDEAvinash/tap/tokencity
 tokencity
 OLLAMA_HOST=127.0.0.1:11435 ollama run qwen3:14b
 ```
