@@ -1,0 +1,18 @@
+name: Learning scene
+description: Turn something you learned about AI into a new building, scene or animation
+labels: [scene, idea]
+body:
+  - type: input
+    attributes: { label: The concept, description: "One idea you just learned, e.g. attention, quantization, speculative decoding" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Where you learned it, description: "Book chapter, paper, blog post or video" }
+  - type: textarea
+    attributes: { label: The metaphor, description: "What is it in the city? What moves, what lights up, what does the visitor learn?" }
+    validations: { required: true }
+  - type: checkboxes
+    attributes:
+      label: City rule
+      options:
+        - label: Every building and van in my idea stands for something real
+          required: true

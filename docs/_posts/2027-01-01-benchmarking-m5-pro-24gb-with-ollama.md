@@ -114,3 +114,12 @@ I built **tokencity** to make this visible: a small Go + Three.js tool that sits
 - **I disabled the prefix cache.** Real agent loops reuse their prompt prefix, so real-world time to first token should be much better. Measuring that is a good follow-up.
 - **The MoE model reached less of its own ceiling.** If only ~3B parameters are read per token, the formula predicts far more than 77.8 tok/s. Routing between experts and other overhead probably eat into it. I don't have a good measurement of that yet.
 - **Running several models at once** (chat model + embeddings + reranker) is the real test for 24 GB. That's next.
+
+## This is a work in progress, and you're invited
+
+I'm a backend engineer learning AI engineering in public, and tokencity is basically my notebook turned into a tool. A lot of it is still under construction. Next on my list: a chapter on tools and agents, and one that opens up the refinery to show what happens inside the LLM for each token. I'll get some of it wrong the first time. The KV cache numbers above already prove that.
+
+Here's the part I'm most excited about. If you're learning AI too, or reading a book about it, take one idea that just clicked for you and turn it into something you can see: a new building, a new scene, a clearer explanation. Push your idea as a PR. I'll review it and help get it merged. It doesn't need to be perfect, and you don't need to be an expert. Half of what's here came from me being confused for a week.
+
+- [How to contribute](https://github.com/SDEAvinash/tokencity/blob/main/CONTRIBUTING.md)
+- [Add your Mac to the leaderboard]({{ '/leaderboard/' | relative_url }})

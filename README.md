@@ -44,6 +44,10 @@ tokencity bench -submit
 
 Median of 3 runs per model and context size, with a random prefix so the prompt cache can't help. `-submit` opens a pre-filled pull request; the file holds only chip, RAM, bandwidth, Ollama version and the numbers.
 
+## Learning in public, join in
+
+tokencity is my notebook from learning AI engineering, and it's still under construction. If you're learning too, or reading a book about it, turn one idea into a building, a scene or a clearer explanation and send a PR. I'll review it. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Build from source
 
 ```sh

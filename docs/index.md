@@ -20,4 +20,12 @@ tokencity
 OLLAMA_HOST=127.0.0.1:11435 ollama run qwen3:14b
 ```
 
+### 🚧 Under construction, come build it with me
+
+I'm learning AI engineering in public, and tokencity grows one chapter at a time. Tools and agents, and a look inside the LLM, are next.
+
+Learning AI or reading a book about it? Turn one idea into a building, a scene or a clearer explanation, and push it as a PR. I'll review it.
+
+[How to contribute →](https://github.com/SDEAvinash/tokencity/blob/main/CONTRIBUTING.md)
+
 [Source on GitHub](https://github.com/SDEAvinash/tokencity)
