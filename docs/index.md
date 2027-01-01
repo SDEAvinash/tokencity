@@ -8,7 +8,7 @@ A tiny 3D city that shows what your Mac does for every token a local LLM generat
 
 ## [Open the 3D city demo →]({{ '/city/' | relative_url }})
 
-Read the blog post: [Benchmarking my new Mac mini M5 Pro (24 GB) with Ollama]({% post_url 2027-01-01-benchmarking-m5-pro-24gb-with-ollama %})
+Read the blog post: [Benchmarking my new Mac mini M5 Pro (24 GB) with Ollama]({{ site.baseurl }}{% post_url 2027-01-01-benchmarking-m5-pro-24gb-with-ollama %})
 
 ### Quick start
 
