@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tokencity</title>
+<style>
+:root{--ink:#23203a;--card:#fffdf7;--soft:#5d5872;--sun:#ffc83d;--pipe:#3f7fe0;--fire:#ff8a4c;--kv:#9b8cf0;--bad:#e5484d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#7cc4e8;color:var(--ink);font:14px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+.hud{position:fixed;pointer-events:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hud>*{pointer-events:auto}
+#top{left:12px;top:12px;right:220px}
+#ctl{right:12px;top:12px;justify-content:flex-end}
+#bot{left:12px;right:12px;bottom:12px;justify-content:center}
+.chip{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.chip small{font-weight:600;color:var(--soft);margin-left:4px}
+.chip.mac{background:var(--ink);color:#fff}.chip.mac small{color:#c8c2d8}
+.chip.phase{background:var(--card)}
+.chip.phase.load{background:#35b5a5;color:#fff}.chip.phase.prefill{background:var(--fire)}.chip.phase.decode{background:var(--pipe);color:#fff}
+.chip.bad{background:#ffe1de;border-color:var(--bad)}
+.chip[hidden]{display:none}
+button,select,input{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:12px;min-height:36px;padding:0 10px;box-shadow:2px 2px 0 var(--ink)}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--sun)}
+button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+#ask{display:flex;gap:6px;background:#ffffffd9;border:2px solid var(--ink);border-radius:16px;padding:6px;box-shadow:3px 3px 0 var(--ink);max-width:min(760px,100%);width:100%}
+#ask input{flex:1;min-width:0;font-weight:500}
+#ask button{background:var(--sun)}
+#ticker{width:100%;max-width:760px;text-align:center;font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:#ffffffb3;border-radius:10px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+#ticker:empty{display:none}
+#ticker span{direction:ltr;unicode-bidi:plaintext}
+#tip{position:fixed;pointer-events:none;max-width:260px;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:6px 10px;box-shadow:3px 3px 0 var(--ink);font-size:13px;display:none}
+#tip b{display:block;font-size:14px}
+#demo{background:var(--sun)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pipe);outline-offset:2px}
+@media(max-width:720px){#top{right:12px}#ctl{top:auto;bottom:110px}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="3D city showing how this Mac runs a local LLM"></canvas>
+
+<div class="hud" id="top">
+  <span class="chip mac" id="mac">…</span>
+  <span class="chip phase" id="phase">idle</span>
+  <span class="chip" id="tps">– <small>tok/s</small></span>
+  <span class="chip" id="gbt">– <small>GB / token</small></span>
+  <span class="chip" id="pipe">– <small>pipe</small></span>
+  <span class="chip" id="gpu">– <small>GPU</small></span>
+  <span class="chip" id="ram">– <small>RAM</small></span>
+  <span class="chip bad" id="swap" hidden>swap</span>
+  <span class="chip" id="vanx" hidden></span>
+  <a class="chip" id="demo" hidden href="https://github.com/SDEAvinash/tokencity">replay of a real run · get it →</a>
+</div>
+
+<div class="hud" id="ctl">
+  <div role="group" aria-label="Speed">
+    <button data-speed="1" aria-pressed="true">1×</button>
+    <button data-speed="0.1">1/10</button>
+    <button data-speed="0.01">1/100</button>
+  </div>
+  <button id="view">City</button>
+</div>
+
+<div class="hud" id="bot">
+  <div id="ticker"></div>
+  <form id="ask" hidden>
+    <select id="model" aria-label="Model"></select>
+    <input id="q" placeholder="Ask your local model…" autocomplete="off" value="Explain memory bandwidth in one paragraph.">
+    <button>Send</button>
+  </form>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script type="module" src="./city.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+title: tokencity
+description: A tiny 3D city that shows what your Mac does for every token a local LLM generates.
+theme: minima
+markdown: kramdown
+future: true
+exclude:
+  - README.md
