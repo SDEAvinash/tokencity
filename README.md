@@ -1,6 +1,10 @@
 # tokencity
 
-**Why does a 14B model write only ~27 words a second on a Mac? Because the Mac reads all 9 GB of it for every single token. tokencity lets you watch that happen, as a small 3D city.**
+**Watch the city. Understand the AI ecosystem.**
+
+tokencity turns how AI really runs into a small 3D city you can watch, live on your own Mac: storage, memory, compute, tokens and the apps that use them. Every building is a real part of the system.
+
+*First lesson:* why a 14B model writes only ~27 words a second. For every single token, your Mac reads all 9 GB of it.
 
 [![release](https://img.shields.io/github/v/release/SDEAvinash/tokencity)](https://github.com/SDEAvinash/tokencity/releases) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 

@@ -14,6 +14,6 @@
     <rect x="1060" y="345" width="60" height="32" rx="6" fill="#ffc83d"/>
   </g>
   <text x="80" y="120" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="92" fill="#23203a">tokencity</text>
-  <text x="84" y="180" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="38" fill="#23203a">Watch your Mac read 9 GB of weights for every LLM token</text>
-  <text x="84" y="560" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="32" fill="#23203a">SSD · RAM · memory pipe · GPU · tokens   —   Go + Three.js + Ollama</text>
+  <text x="84" y="180" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="38" fill="#23203a">Watch the city. Understand the AI ecosystem.</text>
+  <text x="84" y="560" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="32" fill="#23203a">Every building is a real part of how AI runs: memory, compute, tokens, tools</text>
 </svg>

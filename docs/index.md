@@ -4,7 +4,7 @@ layout: default
 
 # tokencity
 
-A tiny 3D city that shows what your Mac does for every token a local LLM generates.
+**Watch the city. Understand the AI ecosystem.** A small 3D city of how AI really runs on your Mac: storage, memory, compute, tokens and the apps that use them. Every building is a real part of the system.
 
 ## [Open the 3D city demo →]({{ '/city/' | relative_url }})
 
