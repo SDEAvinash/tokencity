@@ -6,6 +6,9 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// ?timescale=0.25 slows the whole city down (used to record smooth demo GIFs)
+const TS = clamp(+new URLSearchParams(location.search).get('timescale') || 1, 0.05, 4);
+const clock = () => performance.now() * TS;
 const f1 = v => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toString();
 
 // ---------------------------------------------------------------- state
@@ -57,6 +60,7 @@ function signTex(title, sub, bg) {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return [t, cv.height / 512];
 }
 function sign(parent, title, sub, bg, x, y, z, w = 2.4) {
+  w *= 1.75; y += 0.6;
   const [t, ar] = signTex(title, sub, bg);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false }));
   s.scale.set(w, w * ar, 1); s.position.set(x, y, z); parent.add(s); return s;
@@ -89,8 +93,8 @@ const water = new THREE.Mesh(new THREE.CircleGeometry(200, 48), toon(0x7cc4e8));
   const edge = new THREE.Mesh(board.geometry, inkMat); edge.scale.set(1.004, 1.03, 1.01); edge.position.copy(board.position); city.add(edge);
   // distant skyline: quiet silhouettes
   let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const skyMat = new THREE.MeshBasicMaterial({ color: 0xc9a9c9 });
-  for (let x = x0 - 14; x < x1 + 14; x += 2.4 + rnd() * 2) { const h = 3 + rnd() * 10; const b = new THREE.Mesh(new THREE.BoxGeometry(2 + rnd() * 1.6, h, 1.5), skyMat); b.position.set(x, h / 2 - 0.6, -30 - rnd() * 6); city.add(b); }
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0xa9bcd6 });
+  for (let x = x0 - 14; x < x1 + 14; x += 2.4 + rnd() * 2) { const h = 2 + rnd() * 5; const b = new THREE.Mesh(new THREE.BoxGeometry(2 + rnd() * 1.6, h, 1.5), skyMat); b.position.set(x, h / 2 - 0.6, -42 - rnd() * 6); city.add(b); }
   // trees at the edges
   [[x0 + 1.5, -7], [x0 + 3, 8.2], [RX - 4, -7.2], [RX + 1, 8], [x1 - 1.5, -7], [x1 - 1.5, 8.6], [RX + 3.5, -6.4], [-12, 8.2], [-7, -7.2]].forEach(([x, z]) => {
     const t = cyl(0.12, 0.6, 0x6b4f3a, { outline: 0 }); t.position.set(x, 0.3, z); city.add(t);
@@ -312,10 +316,10 @@ function spawnVan() {
 }
 
 // ---------------------------------------------------------------- events
-function setPhase(ph) { if (S.phase === 'load' && ph !== 'load') S.truckBack = performance.now() / 1000; S.phase = ph; S.t = 0; }
+function setPhase(ph) { if (S.phase === 'load' && ph !== 'load') S.truckBack = clock() / 1000; S.phase = ph; S.t = 0; }
 function onHW(e) {
   S.mac = e.mac; S.live = e.live; S.files = e.files || []; S.loaded = e.loaded || [];
-  if (S.pending && S.loaded.some(m => m.name === S.pending)) { S.active = S.pending; S.pending = null; }
+  if (S.pending && S.loaded.some(m => m.name === S.pending)) { S.active = S.pending; S.pending = null; if (S.phase === 'load') setPhase('prefill'); }
   if (!S.active || !S.loaded.some(m => m.name === S.active)) S.active = S.loaded[0]?.name || null;
   rebuild(); fillModelPicker();
 }
@@ -327,7 +331,7 @@ function onStart(e) {
   rebuild();
 }
 function onToken(e) {
-  const now = performance.now() / 1000;
+  const now = clock() / 1000;
   if (S.phase === 'load' || S.phase === 'prefill') { if (S.pending) { S.active = S.pending; S.pending = null; rebuild(); } setPhase('decode'); }
   const dt = now - S.lastTok; S.lastTok = now;
   if (dt > 0 && dt < 2) S.tps = S.tps ? S.tps * 0.85 + (1 / dt) * 0.15 : 1 / dt;
@@ -337,7 +341,7 @@ function onToken(e) {
 function onDone(e) {
   if (e.decodeTps) S.tps = e.decodeTps;
   if (e.promptTokens) S.promptTok = e.promptTokens;
-  S.doneAt = performance.now();
+  S.doneAt = clock();
   if (S.phase !== 'decode') setPhase(S.queue ? 'decode' : 'idle');
   S.finished = true;
 }
@@ -369,7 +373,7 @@ function startDemo() {
   const dests = ['cli', 'chat', 'agent', 'app'];
   let loaded = false, run = 0;
   const hw = (gpu, extra = 0) => handle({ type: 'hw', mac, files, live: { gpuUtil: gpu, memUsedGB: 4 + (loaded ? 9.3 : 0) + extra, swapUsedGB: 0 }, loaded: loaded ? [{ name: 'qwen3:14b', sizeGB: 9.3, vramGB: 9.3, ctx: 2048 }] : [] });
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const wait = ms => new Promise(r => setTimeout(r, ms / TS));
   hw(3);
   (async () => {
     for (;;) {
@@ -377,7 +381,7 @@ function startDemo() {
       handle({ type: 'start', id: ++run, model: 'qwen3:14b', dest: dests[run % 4] });
       if (!loaded) { await wait(2200); loaded = true; }
       hw(97); await wait(2900);
-      const n = Math.round(60 * Math.max(0.2, S.speed));
+      const n = Math.round(140 * Math.max(0.2, S.speed));
       for (let i = 0; i < n; i++) { handle({ type: 'token', id: run, text: words[i % words.length] }); await wait(1000 / 27.4); }
       handle({ type: 'done', id: run, tokens: n, decodeTps: 27.4, prefillTps: 561, ttftS: 2.9, promptTokens: 1536 });
       while (S.queue > 0) await wait(300);
@@ -393,8 +397,8 @@ document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click
   document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
 }));
 let wide = false;
-function storyView() { controls.target.set(-2, 1, 1); camera.position.set(-6, 21, 31); }
-function cityView() { controls.target.set(-2, 0, 0); camera.position.set(-12, 40, 44); }
+function storyView() { const k = camera.aspect < 1.2 ? 1.5 : 1; controls.target.set(0.5, 0.5, 1); camera.position.set(-3, 22 * k, 33 * k); }
+function cityView() { controls.target.set(0.5, 0, 0); camera.position.set(-10, 42, 46); }
 $('view').addEventListener('click', () => { wide = !wide; wide ? cityView() : storyView(); $('view').textContent = wide ? 'Story' : 'City'; });
 function fillModelPicker() {
   if (demo) return; $('ask').hidden = false;
@@ -449,12 +453,13 @@ function hud(rate, vanEvery) {
 
 // ---------------------------------------------------------------- frame
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const mtx = new THREE.Matrix4(); let last = performance.now(), flash = 0, noteT = 1, hudT = 0;
+const mtx = new THREE.Matrix4(); let last = clock(), flash = 0, noteT = 1, hudT = 0;
 function lapDone(vanEvery) {
   S.laps++; flash = 1; noteT = 0;
   if (S.laps % vanEvery === 0) spawnVan();
 }
-function frame(now) {
+function frame(raw) {
+  const now = raw * TS;
   const dt = Math.min(0.05, (now - last) / 1000); last = now; S.t += dt;
   const anim = !reduce.matches;
   const act = S.active || S.pending, T = D.tanks?.[act];

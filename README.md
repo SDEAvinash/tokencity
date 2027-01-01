@@ -8,7 +8,7 @@ tokencity turns how AI really runs into a small 3D city you can watch, live on y
 
 [![release](https://img.shields.io/github/v/release/SDEAvinash/tokencity)](https://github.com/SDEAvinash/tokencity/releases) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<!-- DEMO: docs/media/demo.gif goes here -->
+![tokencity: a model loads from the SSD, the GPU reads the prompt, then every token streams down the memory pipe and drives to the app as a van](docs/media/demo.gif)
 
 **[Try the demo in your browser](https://sdeavinash.github.io/tokencity/city/)** · **[Leaderboard: real Macs, real numbers](https://sdeavinash.github.io/tokencity/leaderboard/)** · **[Blog: benchmarking an M5 Pro](https://sdeavinash.github.io/tokencity/2027/01/01/benchmarking-m5-pro-24gb-with-ollama.html)**
 
