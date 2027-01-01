@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"time"
 
 	"github.com/SDEAvinash/tokencity/internal/bench"
@@ -28,6 +29,18 @@ func main() {
 		switch os.Args[1] {
 		case "bench":
 			if err := bench.Run(os.Args[2:], ollamaURL); err != nil {
+				log.Fatal(err)
+			}
+			return
+		case "submit":
+			if len(os.Args) < 3 {
+				log.Fatal("usage: tokencity submit results/<file>.json")
+			}
+			b, err := os.ReadFile(os.Args[2])
+			if err != nil {
+				log.Fatal(err)
+			}
+			if err := bench.Submit(filepath.Base(os.Args[2]), b); err != nil {
 				log.Fatal(err)
 			}
 			return

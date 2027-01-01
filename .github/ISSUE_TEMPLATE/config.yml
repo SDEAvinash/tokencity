@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Add your Mac to the leaderboard
+    url: https://sdeavinash.github.io/tokencity/leaderboard/
+    about: Run `tokencity bench -submit`, no issue needed.

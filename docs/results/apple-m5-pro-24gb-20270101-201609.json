@@ -1,0 +1,53 @@
+{
+  "when": "2027-01-01T20:16:09Z",
+  "machine": {
+    "chip": "Apple M5 Pro",
+    "ramGB": 24,
+    "bwGBs": 307,
+    "gpuLimitGB": 16
+  },
+  "ollama": "0.40.26",
+  "runsPerCell": 3,
+  "rows": [
+    {
+      "model": "qwen3:14b",
+      "ctx": 2048,
+      "promptTokens": 1489,
+      "prefillTps": 533.260560636274,
+      "ttftS": 2.792856708,
+      "decodeTps": 29.105988765088338,
+      "memGB": 8.516544756,
+      "swapGB": 3.36737599488
+    },
+    {
+      "model": "qwen3:14b",
+      "ctx": 8192,
+      "promptTokens": 5841,
+      "prefillTps": 490.23397026820356,
+      "ttftS": 11.915388417,
+      "decodeTps": 26.165429770496058,
+      "memGB": 9.057609972,
+      "swapGB": 3.36737599488
+    },
+    {
+      "model": "qwen3:30b-a3b",
+      "ctx": 2048,
+      "promptTokens": 1485,
+      "prefillTps": 1242.5021063966688,
+      "ttftS": 1.195738333,
+      "decodeTps": 77.45839636913766,
+      "memGB": 18.821687539,
+      "swapGB": 3.36737599488
+    },
+    {
+      "model": "qwen3:30b-a3b",
+      "ctx": 8192,
+      "promptTokens": 5835,
+      "prefillTps": 756.3976855138241,
+      "ttftS": 7.714933291,
+      "decodeTps": 61.35286910940559,
+      "memGB": 19.167717619,
+      "swapGB": 3.36737599488
+    }
+  ]
+}

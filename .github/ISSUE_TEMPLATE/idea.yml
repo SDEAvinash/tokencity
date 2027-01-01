@@ -1,0 +1,7 @@
+name: Idea
+description: Something the city should show or explain
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: What should it show, description: "What would you learn from it?" }
+    validations: { required: true }

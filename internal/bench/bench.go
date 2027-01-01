@@ -9,7 +9,9 @@ import (
 	"flag"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -49,6 +51,7 @@ func Run(args []string, base string) error {
 	runs := fs.Int("runs", 3, "runs per cell; the median is reported")
 	n := fs.Int("n", 128, "tokens to generate per run")
 	outDir := fs.String("out", "results", "folder for the JSON result")
+	submit := fs.Bool("submit", false, "open a pull request that adds your result to the public leaderboard")
 	fs.Parse(args)
 
 	c := ollama.NewClient(base)
@@ -64,7 +67,7 @@ func Run(args []string, base string) error {
 			names = append(names, f.Name)
 		}
 	}
-	res := Result{When: time.Now(), Machine: mac.ReadStatic(), Runs: *runs}
+	res := Result{When: time.Now().UTC(), Machine: mac.ReadStatic(), Runs: *runs}
 	var v struct{ Version string }
 	if r, err := http.Get(base + "/api/version"); err == nil {
 		json.NewDecoder(r.Body).Decode(&v)
@@ -76,6 +79,10 @@ func Run(args []string, base string) error {
 	for _, m := range names {
 		for _, cs := range strings.Split(*ctxs, ",") {
 			ctx, _ := strconv.Atoi(strings.TrimSpace(cs))
+			// warm-up: changing num_ctx makes Ollama reload the model; keep that load out of the numbers
+			if _, err := once(base, m, ctx, 1); err != nil {
+				return err
+			}
 			var cells []Row
 			for i := 0; i < *runs; i++ {
 				row, err := once(base, m, ctx, *n)
@@ -94,18 +101,26 @@ func Run(args []string, base string) error {
 			}
 			sort.Slice(cells, func(i, j int) bool { return cells[i].DecodeTps < cells[j].DecodeTps })
 			med := cells[len(cells)/2]
+			for _, c := range cells { // the model's size in RAM: a reading can land mid-reload, so keep the largest
+				med.MemGB = max(med.MemGB, c.MemGB)
+				med.SwapGB = max(med.SwapGB, c.SwapGB)
+			}
 			res.Rows = append(res.Rows, med)
 			fmt.Printf("%-22s %6d %12.0f %8.1f %11.1f %8.1f\n", m, ctx, med.PrefillTps, med.TTFTS, med.DecodeTps, med.MemGB)
 		}
 	}
 	os.MkdirAll(*outDir, 0o755)
-	name := fmt.Sprintf("%s-%s.json", strings.ReplaceAll(strings.ToLower(res.Machine.Chip), " ", "-"), res.When.Format("20060102-150405"))
+	name := fmt.Sprintf("%s-%.0fgb-%s.json", strings.ReplaceAll(strings.ToLower(res.Machine.Chip), " ", "-"), res.Machine.RAMGB, res.When.Format("20060102-150405"))
 	p := filepath.Join(*outDir, name)
 	b, _ := json.MarshalIndent(res, "", "  ")
 	if err := os.WriteFile(p, b, 0o644); err != nil {
 		return err
 	}
 	fmt.Printf("\nsaved %s\n", p)
+	if *submit {
+		return Submit(name, b)
+	}
+	fmt.Println("share it on the leaderboard: add -submit")
 	return nil
 }
 
@@ -147,4 +162,21 @@ func once(base, model string, ctx, n int) (Row, error) {
 		row.DecodeTps = g.EvalCount / (g.EvalDuration / 1e9)
 	}
 	return row, nil
+}
+
+// Repo is where community results go.
+const Repo = "SDEAvinash/tokencity"
+
+// Submit opens GitHub's "new file" page with the result filled in. GitHub forks the
+// repo and opens a pull request for you; nothing is sent until you press the button.
+// The JSON holds only the chip, RAM, bandwidth, Ollama version and the measurements.
+func Submit(name string, b []byte) error {
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, b); err != nil {
+		return err
+	}
+	u := fmt.Sprintf("https://github.com/%s/new/main/docs/results?filename=%s&value=%s&message=%s",
+		Repo, url.QueryEscape(name), url.QueryEscape(compact.String()+"\n"), url.QueryEscape("Add "+strings.TrimSuffix(name, ".json")))
+	fmt.Println("opening GitHub to submit your result (review it, then press Commit / Propose changes)")
+	return exec.Command("open", u).Run()
 }

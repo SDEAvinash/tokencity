@@ -1,0 +1,29 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable }
+      - run: go vet ./...
+      - run: go build ./cmd/tokencity
+      - name: demo copy in docs/ matches web/
+        run: diff -r web/static docs/city
+  results:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: check submitted results
+        run: |
+          shopt -s nullglob
+          for f in docs/results/*.json; do
+            jq -e '
+              (.machine.chip | type == "string" and startswith("Apple ")) and
+              (.machine.ramGB | type == "number" and . > 0) and
+              (.rows | type == "array" and length > 0) and
+              all(.rows[]; (.model | type == "string") and (.ctx | type == "number") and (.decodeTps | type == "number" and . > 0 and . < 1000))
+            ' "$f" > /dev/null || { echo "::error file=$f::not a valid tokencity result"; exit 1; }
+            echo "ok $f"
+          done

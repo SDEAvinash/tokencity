@@ -1,0 +1,58 @@
+---
+layout: default
+title: Leaderboard
+permalink: /leaderboard/
+---
+<style>
+.lb{width:100%;border-collapse:collapse;font-size:15px}
+.lb th,.lb td{padding:6px 8px;border-bottom:1px solid #e2dfd6;text-align:right;white-space:nowrap}
+.lb th:nth-child(-n+3),.lb td:nth-child(-n+3){text-align:left}
+.lb th{cursor:pointer;user-select:none}
+.lb tbody tr:hover{background:#fff6e5}
+.lbbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.lbbar select{font:inherit;padding:4px 8px}
+.wrap{overflow-x:auto}
+</style>
+
+<p>Real runs from real Macs, measured with <code>tokencity bench</code>. Add yours: <code>tokencity bench -submit</code>.</p>
+
+<div class="lbbar">
+  <label>Model <select id="m"></select></label>
+  <label>Context <select id="c"></select></label>
+  <span id="n"></span>
+</div>
+<div class="wrap">
+<table class="lb">
+  <thead><tr><th data-k="chip">Chip</th><th data-k="ram">RAM</th><th data-k="model">Model</th><th data-k="bw">GB/s</th><th data-k="decodeTps">Writes tok/s</th><th data-k="prefillTps">Reads tok/s</th><th data-k="ttftS">First token s</th><th data-k="memGB">Model in RAM GB</th></tr></thead>
+  <tbody id="rows"><tr><td colspan="8">Loading…</td></tr></tbody>
+</table>
+</div>
+
+<script>
+const files = [{% for f in site.static_files %}{% if f.path contains '/results/' and f.extname == '.json' %}"{{ f.path | relative_url }}",{% endif %}{% endfor %}];
+let rows = [], sortK = 'decodeTps', asc = false;
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 1) => v == null ? '–' : (+v).toFixed(d);
+Promise.all(files.map(u => fetch(u).then(r => r.json()).catch(() => null))).then(all => {
+  for (const r of all) if (r && r.machine && Array.isArray(r.rows)) for (const x of r.rows)
+    rows.push({ chip: (r.machine.chip || '').replace('Apple ', ''), ram: Math.round(r.machine.ramGB), bw: r.machine.bwGBs, ...x });
+  const opt = (sel, vals, all) => { sel.replaceChildren(new Option(all, ''), ...vals.map(v => new Option(v, v))); sel.onchange = draw; };
+  opt($('m'), [...new Set(rows.map(r => r.model))].sort(), 'all models');
+  opt($('c'), [...new Set(rows.map(r => r.ctx))].sort((a, b) => a - b), 'all');
+  draw();
+});
+document.querySelectorAll('.lb th').forEach(th => th.onclick = () => { const k = th.dataset.k; asc = sortK === k ? !asc : false; sortK = k; draw(); });
+function draw() {
+  const m = $('m').value, c = $('c').value;
+  const list = rows.filter(r => (!m || r.model === m) && (!c || String(r.ctx) === c))
+    .sort((a, b) => (a[sortK] > b[sortK] ? 1 : a[sortK] < b[sortK] ? -1 : 0) * (asc ? 1 : -1));
+  $('n').textContent = `${new Set(list.map(r => r.chip + r.ram)).size} Macs · ${list.length} runs`;
+  $('rows').replaceChildren(...(list.length ? list : [null]).map(r => {
+    const tr = document.createElement('tr');
+    const cells = r ? [r.chip, r.ram + ' GB', `${r.model} · ${Math.round(r.ctx / 1024)}k`, r.bw, fmt(r.decodeTps), fmt(r.prefillTps, 0), fmt(r.ttftS), fmt(r.memGB)] : ['No results yet'];
+    cells.forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
+    if (!r) tr.firstChild.colSpan = 8;
+    return tr;
+  }));
+}
+</script>

@@ -1,21 +1,14 @@
 # tokencity
 
-See what your Mac does for every token a local LLM writes, as a small 3D city.
+**Why does a 14B model write only ~27 words a second on a Mac? Because the Mac reads all 9 GB of it for every single token. tokencity lets you watch that happen, as a small 3D city.**
 
-| City | Your Mac |
-|---|---|
-| Storage port | SSD, where model files live |
-| Oil tank farm | RAM: model weights, KV cache (context), macOS + apps |
-| Pipeline | memory bandwidth |
-| Compute district | GPU |
-| Delivery van | one token |
-| Ollama API gate | `localhost:11434`, the door every app uses |
+[![release](https://img.shields.io/github/v/release/SDEAvinash/tokencity)](https://github.com/SDEAvinash/tokencity/releases) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-One token = one lap: all the weights stream through the pipe, the GPU makes one token, a van drives it to the app that asked.
+<!-- DEMO: docs/media/demo.gif goes here -->
 
-**[Live demo (replay of a real run)](https://SDEAvinash.github.io/tokencity/city/)** · **[Blog: benchmarking an M5 Pro](https://SDEAvinash.github.io/tokencity/)**
+**[Try the demo in your browser](https://sdeavinash.github.io/tokencity/city/)** · **[Leaderboard: real Macs, real numbers](https://sdeavinash.github.io/tokencity/leaderboard/)** · **[Blog: benchmarking an M5 Pro](https://sdeavinash.github.io/tokencity/2027/01/01/benchmarking-m5-pro-24gb-with-ollama.html)**
 
-## Run it
+## Run it on your Mac
 
 ```sh
 brew install SDEAvinash/tap/tokencity
@@ -23,21 +16,38 @@ tokencity                                        # opens the city
 OLLAMA_HOST=127.0.0.1:11435 ollama run qwen3:14b # talk through it
 ```
 
-tokencity sits in front of Ollama (port 11435 → 11434), so any app works: point its Ollama URL at `http://127.0.0.1:11435`. macOS on Apple silicon only. No sudo.
+tokencity sits in front of Ollama (port 11435 → 11434). Any app works: point its Ollama URL at `http://127.0.0.1:11435`, and its tokens drive to its building in the city. Apple silicon, macOS, no sudo.
 
-## Benchmark
+## What you're looking at
 
-```sh
-tokencity bench -models qwen3:14b -ctx 2048,8192
+| City | Your Mac |
+|---|---|
+| Storage port | SSD, where model files live |
+| Oil tank farm | RAM: model weights, KV cache (context), macOS + apps |
+| Pipeline | memory bandwidth, the speed limit for writing |
+| Compute district | GPU, the speed limit for reading your prompt |
+| Delivery van | a token |
+| Ollama API gate | `localhost:11434`, the door every app uses |
+
+One token = one lap: all the weights stream through the pipe, the GPU makes one token, a van drives it to the app that asked. So, roughly:
+
+```
+tokens per second ≈ memory bandwidth ÷ model size
+        307 GB/s ÷ 9.3 GB ≈ 33   (measured: 27.4)
 ```
 
-Median of 3 runs per cell, random prefix to skip the prompt cache. Saves `results/<chip>-<time>.json`.
-
-## Build
+## Benchmark your Mac, join the leaderboard
 
 ```sh
-make run      # needs Go
-make pages    # copy the city into docs/ for GitHub Pages
+tokencity bench -submit
 ```
 
-Go + Three.js (bundled, works offline). MIT license.
+Median of 3 runs per model and context size, with a random prefix so the prompt cache can't help. `-submit` opens a pre-filled pull request; the file holds only chip, RAM, bandwidth, Ollama version and the numbers.
+
+## Build from source
+
+```sh
+make run      # needs Go and Ollama
+```
+
+Go + Three.js, bundled, works offline. See [CONTRIBUTING.md](CONTRIBUTING.md). MIT license.

@@ -1,0 +1,12 @@
+name: Bug
+description: Something in the city or the bench is wrong
+labels: [bug]
+body:
+  - type: input
+    attributes: { label: Mac, description: "Chip and RAM, e.g. M4 Pro 48 GB" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Versions, description: "`tokencity version` and `ollama --version`" }
+  - type: textarea
+    attributes: { label: What happened, description: "A screenshot helps a lot." }
+    validations: { required: true }
