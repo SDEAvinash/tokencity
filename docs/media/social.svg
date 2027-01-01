@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <rect width="1280" height="640" fill="#ffd7b5"/>
+  <rect y="430" width="1280" height="210" fill="#7cc4e8"/>
+  <rect x="60" y="380" width="1160" height="70" rx="10" fill="#bfe3a0" stroke="#23203a" stroke-width="6"/>
+  <g stroke="#23203a" stroke-width="6">
+    <rect x="110" y="300" width="150" height="90" fill="#b9c2d4"/>
+    <rect x="300" y="250" width="100" height="140" rx="12" fill="#35b5a5"/>
+    <rect x="420" y="300" width="60" height="90" rx="10" fill="#9b8cf0"/>
+    <path d="M400 290 C 520 200, 620 200, 700 290" fill="none" stroke="#3f7fe0" stroke-width="22"/>
+    <rect x="700" y="230" width="60" height="160" fill="#6f7fa3"/>
+    <rect x="770" y="215" width="60" height="175" fill="#8a7fb0"/>
+    <rect x="840" y="250" width="60" height="140" fill="#5b6b8c"/>
+    <rect x="960" y="345" width="60" height="32" rx="6" fill="#ffc83d"/>
+    <rect x="1060" y="345" width="60" height="32" rx="6" fill="#ffc83d"/>
+  </g>
+  <text x="80" y="120" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="92" fill="#23203a">tokencity</text>
+  <text x="84" y="180" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="38" fill="#23203a">Watch your Mac read 9 GB of weights for every LLM token</text>
+  <text x="84" y="560" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="32" fill="#23203a">SSD · RAM · memory pipe · GPU · tokens   —   Go + Three.js + Ollama</text>
+</svg>

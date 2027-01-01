@@ -7,3 +7,4 @@ exclude:
   - README.md
 baseurl: "/tokencity"
 url: "https://sdeavinash.github.io"
+image: /media/social.png
