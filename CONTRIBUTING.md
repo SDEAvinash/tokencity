@@ -12,6 +12,10 @@ All of these are welcome:
 
 **Push your idea as a PR. I'll review it and help get it merged.** This is a one-person project, so review may take a few days. I will get to it.
 
+## Where to start: the roadmap
+
+The next chapter treats **the LLM as the kernel of an AI operating system**, and every city building becomes a clickable deep dive. Each scene is a ticket: [see the roadmap](https://sdeavinash.github.io/tokencity/roadmap/). Start with [#5, clickable buildings](https://github.com/SDEAvinash/tokencity/issues/5), which the others build on, or pick any scene and comment that you're on it.
+
 ## Turn your learning into a scene
 
 Just read a chapter that made something click? That's the best time to draw it.

@@ -48,6 +48,8 @@ Median of 3 runs per model and context size, with a random prefix so the prompt 
 
 tokencity is my notebook from learning AI engineering, and it's still under construction. If you're learning too, or reading a book about it, turn one idea into a building, a scene or a clearer explanation and send a PR. I'll review it. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
+**Next chapter: the LLM as the kernel of an AI OS.** Every building becomes clickable and opens a deep dive: the transformer, attention, the tokenizer, quantization, tool calls, RAG. [See the roadmap and pick a scene →](https://sdeavinash.github.io/tokencity/roadmap/)
+
 ## Build from source
 
 ```sh

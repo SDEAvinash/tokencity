@@ -26,6 +26,8 @@ I'm learning AI engineering in public, and tokencity grows one chapter at a time
 
 Learning AI or reading a book about it? Turn one idea into a building, a scene or a clearer explanation, and push it as a PR. I'll review it.
 
+**Next: [the LLM as the kernel of an AI OS]({{ '/roadmap/' | relative_url }})**, where every building becomes a clickable deep dive. Pick a scene and build it with me.
+
 [How to contribute →](https://github.com/SDEAvinash/tokencity/blob/main/CONTRIBUTING.md)
 
 [Source on GitHub](https://github.com/SDEAvinash/tokencity)
